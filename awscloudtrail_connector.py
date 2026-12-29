@@ -69,7 +69,9 @@ class AwsCloudtrailConnector(BaseConnector):
 
                 self.save_progress("Using temporary assume role ceredentials for action")
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Failed to get temporary credentials:{e}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Failed to get temporary credentials:{e}"
+                )
 
         try:
             if self._access_key and self._secret_key:
@@ -86,7 +88,9 @@ class AwsCloudtrailConnector(BaseConnector):
                 self.debug_print("Creating boto3 client without API keys")
                 self._client = client("cloudtrail", region_name=self._region, config=boto_config)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Could not create boto3 client: {e}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Could not create boto3 client: {e}"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -120,14 +124,22 @@ class AwsCloudtrailConnector(BaseConnector):
                     updated_list.append(i)
         except Exception as e:
             exception_message = e.args[0].strip()
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "boto3 call to CloudTrail failed.", exception_message), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, "boto3 call to CloudTrail failed.", exception_message
+                ),
+                None,
+            )
 
         if can_paginate:
             next_token = None
             if resp_json and resp_json.get("NextToken"):
                 next_token = resp_json.get("NextToken")
 
-            res_dict = {"response_list": self._sanitize_data(updated_list), "next_token": next_token}
+            res_dict = {
+                "response_list": self._sanitize_data(updated_list),
+                "next_token": next_token,
+            }
             return phantom.APP_SUCCESS, res_dict
         else:
             return phantom.APP_SUCCESS, self._sanitize_data(updated_list)
@@ -137,14 +149,21 @@ class AwsCloudtrailConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -197,13 +216,17 @@ class AwsCloudtrailConnector(BaseConnector):
 
     def _handle_test_connectivity(self, param):
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
         self.save_progress("Querying AWS to validate credentials")
 
         if not self._create_client(action_result, param):
             return action_result.get_status()
 
-        ret_val, _resp = self._make_boto_call(action_result, "describe_trails", includeShadowTrails=False)
+        ret_val, _resp = self._make_boto_call(
+            action_result, "describe_trails", includeShadowTrails=False
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
@@ -214,7 +237,9 @@ class AwsCloudtrailConnector(BaseConnector):
 
     def _handle_describe_trails(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         include_shadow_trails = param.get("include_shadow_trails", False)
 
@@ -225,7 +250,9 @@ class AwsCloudtrailConnector(BaseConnector):
         if not self._create_client(action_result, param):
             return action_result.get_status()
 
-        ret_val, resp_json = self._make_boto_call(action_result, "describe_trails", includeShadowTrails=include_shadow_trails)
+        ret_val, resp_json = self._make_boto_call(
+            action_result, "describe_trails", includeShadowTrails=include_shadow_trails
+        )
         if phantom.is_fail(ret_val):
             self.save_progress("Connection to CloudTrails failed")
             return action_result.get_status()
@@ -241,7 +268,9 @@ class AwsCloudtrailConnector(BaseConnector):
 
     def _handle_run_query(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         attribute_key = param.get("attribute_key", "")
         attribute_value = param.get("attribute_value", "")
@@ -259,7 +288,9 @@ class AwsCloudtrailConnector(BaseConnector):
 
         kwargs = {}  # define the kwargs to send to _make_boto_call
         if attribute_key != "" and attribute_value != "":
-            kwargs["LookupAttributes"] = [{"AttributeKey": attribute_key, "AttributeValue": attribute_value}]
+            kwargs["LookupAttributes"] = [
+                {"AttributeKey": attribute_key, "AttributeValue": attribute_value}
+            ]
 
         # it is possible the user did not respect the format. Let try to do what we do and
         # inform them of the mistake if necessary.
@@ -270,7 +301,11 @@ class AwsCloudtrailConnector(BaseConnector):
                 kwargs["EndTime"] = datetime.strptime(end_date, "%Y-%m-%d")
         except ValueError:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, "Invalid date format. Remember to left-pad in the format of YYYY-MM-DD"), None
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Invalid date format. Remember to left-pad in the format of YYYY-MM-DD",
+                ),
+                None,
             )
 
         lookup_events = self._paginator("lookup_events", limit, action_result, **kwargs)
