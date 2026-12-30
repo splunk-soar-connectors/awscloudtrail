@@ -26,7 +26,7 @@ from botocore.config import Config
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from awscloudtrail_consts import *
+import awscloudtrail_consts as consts
 
 
 class RetVal(tuple):
@@ -107,7 +107,7 @@ class AwsCloudtrailConnector(BaseConnector):
         except AttributeError:
             return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"))
 
-        set_name = AWSCLOUDTRAIL_DICT_MAP.get(method)
+        set_name = consts.AWSCLOUDTRAIL_DICT_MAP.get(method)
         updated_list = []
 
         try:
@@ -195,7 +195,9 @@ class AwsCloudtrailConnector(BaseConnector):
                 response_token = response.get("next_token")
                 if response_token:
                     if response_token in seen_tokens:
-                        action_result.set_status(phantom.APP_ERROR, AWSCLOUDTRAIL_REPEATED_TOKEN)
+                        action_result.set_status(
+                            phantom.APP_ERROR, consts.AWSCLOUDTRAIL_REPEATED_TOKEN
+                        )
                         return None
                     seen_tokens.add(response_token)
                     next_token = response_token
@@ -208,8 +210,8 @@ class AwsCloudtrailConnector(BaseConnector):
             if not next_token:
                 break
 
-            if page_count >= AWSCLOUDTRAIL_MAX_PAGES:
-                action_result.set_status(phantom.APP_ERROR, AWSCLOUDTRAIL_PAGINATION_LIMIT)
+            if page_count >= consts.AWSCLOUDTRAIL_MAX_PAGES:
+                action_result.set_status(phantom.APP_ERROR, consts.AWSCLOUDTRAIL_PAGINATION_LIMIT)
                 return None
 
         return list_items
@@ -279,7 +281,7 @@ class AwsCloudtrailConnector(BaseConnector):
         limit = param.get("max_results", 50)
 
         if not str(limit).isdigit() or int(limit) <= 0:
-            return action_result.set_status(phantom.APP_ERROR, AWSCLOUDTRAIL_INVALID_LIMIT)
+            return action_result.set_status(phantom.APP_ERROR, consts.AWSCLOUDTRAIL_INVALID_LIMIT)
         limit = int(limit)
 
         # fail if we're not able to create a client
@@ -385,7 +387,7 @@ class AwsCloudtrailConnector(BaseConnector):
         config = self.get_config()
 
         # Load required configs
-        self._region = AWS_CLOUDTRAIL_REGIONS.get(config["Region"])
+        self._region = consts.AWS_CLOUDTRAIL_REGIONS.get(config["Region"])
 
         # handle proxies
         self._proxy = {}
@@ -409,7 +411,7 @@ class AwsCloudtrailConnector(BaseConnector):
         self._secret_key = config.get("Secret Key")
 
         if not (self._access_key and self._secret_key):
-            return self.set_status(phantom.APP_ERROR, AWSCLOUDTRAIL_BAD_ASSET_CONFIG_MSG)
+            return self.set_status(phantom.APP_ERROR, consts.AWSCLOUDTRAIL_BAD_ASSET_CONFIG_MSG)
 
         return phantom.APP_SUCCESS
 
