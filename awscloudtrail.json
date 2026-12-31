@@ -8,14 +8,14 @@
     "logo_dark": "logo_aws_dark.svg",
     "product_name": "CloudTrail",
     "product_version_regex": ".*",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "publisher": "Splunk",
     "license": "Copyright (c) 2019-2026 Splunk Inc.",
     "app_version": "2.2.11",
     "utctime_updated": "2026-09-14T21:29:53.587838Z",
     "package_name": "phantom_awscloudtrail",
     "main_module": "awscloudtrail_connector.py",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": true,
     "app_wizard_version": "1.0.0",
     "latest_tested_versions": [
@@ -1332,30 +1332,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "boto3",
-                "input_file": "wheels/py3/boto3-1.40.9-py3-none-any.whl"
-            },
-            {
-                "module": "botocore",
-                "input_file": "wheels/py3/botocore-1.40.9-py3-none-any.whl"
-            },
-            {
-                "module": "docutils",
-                "input_file": "wheels/py3/docutils-0.22-py3-none-any.whl"
-            },
-            {
-                "module": "jmespath",
-                "input_file": "wheels/py3/jmespath-1.1.0-py3-none-any.whl"
-            },
-            {
-                "module": "s3transfer",
-                "input_file": "wheels/py3/s3transfer-0.13.1-py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {

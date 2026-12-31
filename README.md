@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.2.11 <br>
 Product Vendor: AWS <br>
 Product Name: CloudTrail <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app integrates with AWS CloudTrail to perform various investigative actions
 
