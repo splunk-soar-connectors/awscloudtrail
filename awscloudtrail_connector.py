@@ -345,7 +345,7 @@ class AwsCloudtrailConnector(BaseConnector):
         try:
             json.dumps(cur_obj)
             return cur_obj
-        except:
+        except BaseException:
             pass
 
         if isinstance(cur_obj, dict):
